@@ -13240,11 +13240,6 @@ func (d *qemu) Info() instance.Info {
 		Error:    errors.New("Unknown error"),
 	}
 
-	if !util.PathExists("/dev/kvm") {
-		data.Error = errors.New("KVM support is missing (no /dev/kvm)")
-		return data
-	}
-
 	err := linux.LoadModule("vhost_vsock")
 	if err != nil {
 		data.Error = errors.New("vhost_vsock kernel module not loaded")
@@ -13315,9 +13310,6 @@ func (d *qemu) checkFeatures(hostArch int, qemuPath string) (map[string]any, err
 	}
 
 	switch hostArch {
-	case osarch.ARCH_64BIT_INTEL_X86:
-		// On Intel, use KVM acceleration as it's needed for SEV detection.
-		qemuArgs = append(qemuArgs, "-machine", qemuMachineType(hostArch), "-accel", "kvm")
 	case osarch.ARCH_64BIT_ARMV8_LITTLE_ENDIAN:
 		// Match the VM setup, KVM on Arm only takes the host CPU and qemu-kvm builds default to KVM.
 		qemuArgs = append(qemuArgs, "-machine", qemuMachineType(hostArch)+",gic-version=max", "-accel", "kvm", "-cpu", "host")
